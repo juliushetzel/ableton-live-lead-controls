@@ -1,14 +1,16 @@
 import re
-from typing import Union
+from typing import Optional, Union
 
 from ableton.v2.base import listens
 from ableton.v3.control_surface import (
     ControlSurface, )
+from ableton.v3.live import is_device_rack
 
 from .device_component import DeviceComponent
 from .logging import LOGGER, log_function_call
 from .specification import Specification
 from .tag import LeadControlTag
+from .target import LeadControlTarget, MacroDeviceTarget, VariationRackTarget
 from .utils import find_device
 
 
@@ -32,7 +34,7 @@ class LeadControl(ControlSurface):
         performance_component = self.component_map["PerformanceControls"]
         performance_component.set_reset_all_devices_callbacks(
             [
-                self._device_component.reset_all_devices,
+                self._device_component.reset_all,
                 self._effects_component.reset_toggle_buttons
             ]
         )
@@ -79,12 +81,23 @@ class LeadControl(ControlSurface):
 
     def _setup_lead_control_track(self, track: any, tag: LeadControlTag):
         component: DeviceComponent = self.component_map["LeadControls"]
-        device = find_device(track.devices, self._is_lead_control_device)
-        if device is None:
-            component.clear_device(tag)
+        target = self._find_target(track)
+        if target is None:
+            component.clear_target(tag)
         else:
-            component.set_device(tag, device)
+            component.set_target(tag, target)
         self._show_loaded_devices_message()
+
+    def _find_target(self, track: any) -> Optional[LeadControlTarget]:
+        for device in track.devices or []:
+            if not device.is_active:
+                continue
+            if is_device_rack(device) and getattr(device, "variation_count", 0) > 0:
+                return VariationRackTarget(device)
+        device = find_device(track.devices, self._is_lead_control_device)
+        if device is not None:
+            return MacroDeviceTarget(device)
+        return None
 
     def _is_lead_control_device(self, device):
         return device.name == self._LEAD_CONTROL_M4L_DEVICE_NAME
