@@ -1,5 +1,4 @@
-from ableton.v3.control_surface import ControlSurfaceSpecification, create_skin
-from ableton.v3.control_surface.components import SessionComponent, SessionRingComponent
+from ableton.v3.control_surface import ControlSurfaceSpecification
 
 from .device_component import DeviceComponent
 from .effects_component import EffectsComponent

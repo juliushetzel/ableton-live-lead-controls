@@ -1,9 +1,4 @@
-import time
-from itertools import count
-from threading import Thread
-from typing import Callable
-
-from ableton.v2.base import listens, listens_group
+from ableton.v2.base import listens
 from ableton.v3.control_surface import Component, Layer
 from ableton.v3.control_surface.components import SessionComponent, SessionRingComponent, SessionNavigationComponent
 from ableton.v3.control_surface.controls import ButtonControl

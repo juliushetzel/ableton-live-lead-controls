@@ -1,5 +1,6 @@
-from ableton.v3.control_surface import MIDI_NOTE_TYPE, ElementsBase, MapMode
 from functools import partial
+
+from ableton.v3.control_surface import ElementsBase
 
 from .logging import log_function_call
 
@@ -39,7 +40,7 @@ class Elements(ElementsBase):
             base_name="fx_encoders"
         )
 
-        self.add_button(41, channel=2, name="Lc1_Reset_Button", is_rgb=False, is_momentary=False)
+        self.add_button(41, channel=2, name="Lc1_Reset_Button", is_rgb=False, is_momentary=True)
         self.add_button(43, channel=2, name="Lc2_Reset_Button", is_rgb=False, is_momentary=True)
         self.add_button(45, channel=2, name="Lc3_Reset_Button", is_rgb=False, is_momentary=True)
         self.add_button(47, channel=2, name="Lc4_Reset_Button", is_rgb=False, is_momentary=True)

@@ -34,7 +34,10 @@ def find_device(devices, predicate):
         if predicate(device):
             return device
         if is_device_rack(device):
-            return find_device_in_chains(device.chains or [], predicate)
+            nested = find_device_in_chains(device.chains or [], predicate)
+            if nested is not None:
+                return nested
+    return None
 
 
 def find_device_in_chains(chains, predicate):
@@ -42,6 +45,7 @@ def find_device_in_chains(chains, predicate):
         device = find_device(chain.devices or [], predicate)
         if device is not None:
             return device
+    return None
 
 
 def flatten_active_device_chain(track_or_chain):

@@ -72,12 +72,10 @@ class LeadControl(ControlSurface):
         self._show_loaded_devices_message()
 
     def _get_track_lead_control_tag(self, track: any) -> Union[LeadControlTag, None]:
-        match = re.search(r'\[(LC)(\d+)\]', track.name)
-        if isinstance(match, re.Match):
-            match = match.group()
-        if match is not None:
-            return LeadControlTag.from_value(match)
-        return None
+        match = re.search(r'\[LC[1-5]\]', track.name)
+        if match is None:
+            return None
+        return LeadControlTag.from_value(match.group(0))
 
     def _setup_lead_control_track(self, track: any, tag: LeadControlTag):
         component: DeviceComponent = self.component_map["LeadControls"]

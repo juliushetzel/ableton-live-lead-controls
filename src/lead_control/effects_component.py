@@ -4,11 +4,9 @@ from ableton.v3.control_surface.controls import (
     MappedControl,
     ButtonControl
 )
-from ableton.v3.live import get_parameter_by_name
-from ableton.v3.live.action import toggle_or_cycle_parameter_value, action
 
 from .logging import log_function_call, LOGGER
-from .utils import find_device_by_name, flatten_chains, find_devices_by_prefix, find_device_by_prefix
+from .utils import flatten_chains, find_devices_by_prefix, find_device_by_prefix
 
 
 class EffectsComponent(Component):
@@ -24,7 +22,6 @@ class EffectsComponent(Component):
             **kwargs
     ):
         super().__init__(name="EffectControls", *args, **kwargs)
-        self._reset_params: dict = {}
 
     @reset_encoders_button.pressed
     def _reset_all_controls(self, _):
@@ -47,17 +44,17 @@ class EffectsComponent(Component):
     ):
         self._unassign_controls()
         control_index = 0
-        for track_index, track in enumerate(tracks):
+        for track in tracks:
             fx_devices_chain = find_device_by_prefix(track.devices, "FX CHAIN")
             if fx_devices_chain is None:
-                return
+                continue
 
             all_devices = flatten_chains(fx_devices_chain.chains)
             fx_devices = find_devices_by_prefix(all_devices, "LiveFX ")
 
             for device in fx_devices:
                 if control_index >= 7:
-                    LOGGER.info(f"Only 7 controls allowed")
+                    LOGGER.info("Only 7 controls allowed")
                     return
                 self._assign_controls(control_index, device)
                 control_index = control_index + 1
@@ -86,10 +83,6 @@ class EffectsComponent(Component):
         if None in (on_off_toggle, mix_poti):
             raise Exception(f"Could not find 'ON/OFF' or 'MIX' parameter for '{device.name}'")
         return (device, on_off_toggle, mix_poti)
-
-    def _find_all_fx_devices(self, devices) -> list:
-        devices = find_devices_by_prefix(devices, "LiveFX ")
-        return devices
 
     def _unassign_controls(self):
         for control in [
