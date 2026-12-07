@@ -20,6 +20,7 @@ class PerformanceComponent(Component):
         super().__init__(name="PerformanceControls", *args, **kwargs)
         self._reset_all_devices_callbacks: list = []
         self._index_devices_callbacks: list = []
+        self._scheduler = None
         self._reset_all_on_next_scene_launch: bool = False
         self._session_ring = SessionRingComponent(
             name='Session_Ring',
@@ -48,6 +49,9 @@ class PerformanceComponent(Component):
 
     def set_index_devices_callbacks(self, callbacks: list):
         self._index_devices_callbacks = callbacks
+
+    def set_scheduler(self, scheduler):
+        self._scheduler = scheduler
 
     @button_performance_switch.pressed
     def _on_performance_switch_pressed(self, _):
@@ -87,7 +91,10 @@ class PerformanceComponent(Component):
 
         if reset_all_on_next_scene_launch:
             LOGGER.info("Resetting all")
-            self._dispatch_reset_all_devices()
+            if self._scheduler is not None:
+                self._scheduler(self._dispatch_reset_all_devices)
+            else:
+                self._dispatch_reset_all_devices()
         self._PerformanceComponent__on_scene_triggered_changed.subject = None
 
     def _dispatch_reset_all_devices(self):

@@ -41,6 +41,9 @@ class LeadControl(ControlSurface):
         performance_component.set_index_devices_callbacks(
             [self._index_lead_controls]
         )
+        performance_component.set_scheduler(
+            lambda callback: self.schedule_message(1, callback)
+        )
         self._index_lead_controls()
 
     @listens("selected_track")
